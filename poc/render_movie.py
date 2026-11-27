@@ -5,18 +5,9 @@ import cv2
 from tqdm import tqdm
 
 from frame_processing import FrameProcessor
-from frame_processing.yolo_detection import detect_batch_frames
-from frame_processing.rectification import rectify_batch_frames
 from loggers.loggers import init_rich_info_logger
-from stitch.rectify.FrameRectifier import ConfigFrameRectifier, RawFrameRectifier
-from yolo.yolo_detectors.YoloDetectorV8 import YoloDetectorV8
 
 logger = init_rich_info_logger(__name__)
-
-rectify_config_formats = {
-    "config": ConfigFrameRectifier,
-    "mapx_mapy": RawFrameRectifier
-}
 
 
 @click.command()
@@ -55,6 +46,14 @@ def main(input_movie, output_movie, model_path, rectify_config, fps, resolution,
     video_writer = cv2.VideoWriter(output_movie, codec, fps, resolution)
 
     if rectify_config:
+        from frame_processing.rectification import rectify_batch_frames
+        from stitch.rectify.FrameRectifier import ConfigFrameRectifier, RawFrameRectifier
+
+        rectify_config_formats = {
+            "config": ConfigFrameRectifier,
+            "mapx_mapy": RawFrameRectifier
+        }
+
         for name, frame_rectifier_class in rectify_config_formats.items():
             try:
                 frame_rectifier = frame_rectifier_class.load_from_file(rectify_config)
@@ -69,6 +68,9 @@ def main(input_movie, output_movie, model_path, rectify_config, fps, resolution,
     batch = []
     batch_size = 100
     if model_path:
+        from frame_processing.yolo_detection import detect_batch_frames
+        from yolo.yolo_detectors.YoloDetectorV8 import YoloDetectorV8
+
         # classes = [0, 1]
         # detector.select_classes(classes)
 
